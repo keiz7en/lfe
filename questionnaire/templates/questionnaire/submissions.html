@@ -1,0 +1,48 @@
+{% extends 'questionnaire/base.html' %}
+
+{% block title %}All Submissions - LFE Questionnaire 2024{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content">
+        <h2>All Submissions</h2>
+        <p><strong>Total Questionnaires:</strong> {{ submissions.count }}</p>
+
+        {% if submissions %}
+        <div class="submissions-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Respondent Name</th>
+                        <th>Village</th>
+                        <th>Student Name</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in submissions %}
+                    <tr>
+                        <td>#{{ submission.id }}</td>
+                        <td>{{ submission.respondent_name }}</td>
+                        <td>{{ submission.village_name }}</td>
+                        <td>{{ submission.student_name }}</td>
+                        <td>{{ submission.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'download_pdf' submission.pk %}" class="button">PDF</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="info-box" style="text-align: center;">
+            <p>No submissions yet.</p>
+            <a href="{% url 'questionnaire_form' %}" class="button">Submit First Questionnaire</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

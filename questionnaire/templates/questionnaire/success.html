@@ -1,0 +1,49 @@
+{% extends 'questionnaire/base.html' %}
+
+{% block title %}Success - LFE Questionnaire 2024{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="success-box">
+        <h2>✓ Questionnaire Submitted Successfully!</h2>
+        <p>Thank you, <strong>{{ questionnaire.respondent_name }}</strong>!</p>
+        <p>Your survey questionnaire has been submitted and saved.</p>
+    </div>
+    
+    <div class="content">
+        <h3>Submission Details</h3>
+        <table>
+            <tr>
+                <td width="30%"><strong>Submission ID:</strong></td>
+                <td>#{{ questionnaire.id }}</td>
+            </tr>
+            <tr>
+                <td><strong>Date:</strong></td>
+                <td>{{ questionnaire.created_at|date:"F d, Y" }}</td>
+            </tr>
+            <tr>
+                <td><strong>Time:</strong></td>
+                <td>{{ questionnaire.created_at|time:"H:i" }}</td>
+            </tr>
+            <tr>
+                <td><strong>Village:</strong></td>
+                <td>{{ questionnaire.village_name }}</td>
+            </tr>
+        </table>
+
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="{% url 'download_pdf' questionnaire.pk %}" class="button">Download PDF</a>
+            <a href="{% url 'home' %}" class="button button-secondary">Return to Home</a>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Important:</strong></p>
+            <ul style="margin-left: 20px;">
+                <li>Download your completed questionnaire as a PDF</li>
+                <li>Keep a copy for your records</li>
+                <li>Submit to your supervisor/instructor</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,604 @@
+{% extends 'questionnaire/base.html' %}
+
+{% block title %}Survey Questionnaire - LFE 2024{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="content">
+        <h2>Survey Questionnaire - Live in Field Experience 2024 (SUMMER)</h2>
+        <p><strong>Independent University, Bangladesh</strong></p>
+        <p style="background-color: #ffffcc; padding: 10px; border: 1px solid #ffcc00; margin: 10px 0;">
+            <strong>Note:</strong> Only <strong>Name of Student</strong> is required. All other fields are optional - fill out only what you have information for.
+        </p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <!-- Student Information -->
+            <div class="form-section">
+                <h3>Student Information</h3>
+                <table>
+                    <tr>
+                        <td width="30%"><label for="id_student_name">Name of Student: <span style="color: red;">*</span></label></td>
+                        <td>{{ form.student_name }}{% if form.student_name.errors %}<div class="errorlist">{{ form.student_name.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <td><label for="id_student_id">ID No: <span style="color: #999;">(Optional)</span></label></td>
+                        <td>{{ form.student_id }}{% if form.student_id.errors %}<div class="errorlist">{{ form.student_id.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <td><label for="id_lfe_venue">LFE Venue: <span style="color: #999;">(Optional)</span></label></td>
+                        <td>{{ form.lfe_venue }}{% if form.lfe_venue.errors %}<div class="errorlist">{{ form.lfe_venue.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <td><label for="id_lfe_group">LFE Group: <span style="color: #999;">(Optional)</span></label></td>
+                        <td>{{ form.lfe_group }}{% if form.lfe_group.errors %}<div class="errorlist">{{ form.lfe_group.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <td><label for="id_village_name">Name of the Village: <span style="color: #999;">(Optional)</span></label></td>
+                        <td>{{ form.village_name }}{% if form.village_name.errors %}<div class="errorlist">{{ form.village_name.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <td><label for="id_union_name">Name of Union: <span style="color: #999;">(Optional)</span></label></td>
+                        <td>{{ form.union_name }}{% if form.union_name.errors %}<div class="errorlist">{{ form.union_name.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <td><label for="id_area_para">Area (Para): <span style="color: #999;">(Optional)</span></label></td>
+                        <td>{{ form.area_para }}{% if form.area_para.errors %}<div class="errorlist">{{ form.area_para.errors.0 }}</div>{% endif %}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Individual Information -->
+            <div class="form-section">
+                <h3>Individual Information (Optional)</h3>
+                <div class="form-row">
+                    <label>1. Name of the Respondent:</label>
+                    {{ form.respondent_name }}
+                    {% if form.respondent_name.errors %}<div class="errorlist">{{ form.respondent_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-row">
+                    <label>2. Relationship with House Head:</label>
+                    {{ form.relationship_hh }}
+                    {% if form.relationship_hh.errors %}<div class="errorlist">{{ form.relationship_hh.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-row">
+                    <label>3. Religion:</label>
+                    {{ form.religion }}
+                    {% if form.religion.errors %}<div class="errorlist">{{ form.religion.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- PART I: DEMOGRAPHIC STATUS -->
+            <div class="form-section">
+                <h3>PART I: DEMOGRAPHIC STATUS (Optional)</h3>
+                
+                <div class="form-row">
+                    <label>4. Household Information:</label>
+                    <p style="font-size: 11px; color: #666; margin-bottom: 10px;">Add household members (Name, Age, Sex, Marital Status, Relationship, Schooling, Occupation)</p>
+                    
+                    <div id="householdTable" style="overflow-x: auto;">
+                        <table style="width: 100%; min-width: 800px;">
+                            <thead>
+                                <tr style="background-color: #003366; color: white;">
+                                    <th style="padding: 8px;">Name</th>
+                                    <th style="padding: 8px; width: 60px;">Age</th>
+                                    <th style="padding: 8px; width: 80px;">Sex</th>
+                                    <th style="padding: 8px; width: 100px;">Marital</th>
+                                    <th style="padding: 8px; width: 120px;">Relation</th>
+                                    <th style="padding: 8px;">Schooling</th>
+                                    <th style="padding: 8px;">Occupation</th>
+                                    <th style="padding: 8px; width: 60px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="householdMembers">
+                                <!-- Members will be added here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <button type="button" onclick="addHouseholdMember()" style="margin-top: 10px; padding: 8px 16px; background-color: #003366; color: white; border: none; cursor: pointer;">+ Add Member</button>
+                    
+                    <input type="hidden" name="household_members" id="household_members_hidden">
+                    {% if form.household_members.errors %}<div class="errorlist">{{ form.household_members.errors.0 }}</div>{% endif %}
+                </div>
+                
+                <script>
+                let memberCount = 0;
+                
+                function addHouseholdMember() {
+                    memberCount++;
+                    const tbody = document.getElementById('householdMembers');
+                    const row = document.createElement('tr');
+                    row.id = 'member_' + memberCount;
+                    row.innerHTML = `
+                        <td><input type="text" class="hh-name" style="width: 100%; padding: 4px;" placeholder="Name"></td>
+                        <td><input type="number" class="hh-age" style="width: 100%; padding: 4px;" placeholder="Age"></td>
+                        <td>
+                            <select class="hh-sex" style="width: 100%; padding: 4px;">
+                                <option value="">--</option>
+                                <option value="M">M</option>
+                                <option value="F">F</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="hh-marital" style="width: 100%; padding: 4px;">
+                                <option value="">--</option>
+                                <option value="Married">Married</option>
+                                <option value="Single">Single</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="hh-relation" style="width: 100%; padding: 4px;">
+                                <option value="">--</option>
+                                <option value="Self">Self</option>
+                                <option value="Spouse">Spouse</option>
+                                <option value="Son">Son</option>
+                                <option value="Daughter">Daughter</option>
+                                <option value="Father">Father</option>
+                                <option value="Mother">Mother</option>
+                                <option value="Brother">Brother</option>
+                                <option value="Sister">Sister</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="hh-schooling" style="width: 100%; padding: 4px;" placeholder="e.g., SSC, HSC"></td>
+                        <td><input type="text" class="hh-occupation" style="width: 100%; padding: 4px;" placeholder="Occupation"></td>
+                        <td><button type="button" onclick="removeHouseholdMember(${memberCount})" style="padding: 4px 8px; background-color: #cc0000; color: white; border: none; cursor: pointer;">✕</button></td>
+                    `;
+                    tbody.appendChild(row);
+                }
+                
+                function removeHouseholdMember(id) {
+                    const row = document.getElementById('member_' + id);
+                    if (row) {
+                        row.remove();
+                    }
+                }
+                
+                // Collect household data before form submission
+                document.addEventListener('DOMContentLoaded', function() {
+                    const form = document.querySelector('form');
+                    const originalSubmit = form.onsubmit;
+                    
+                    form.addEventListener('submit', function(e) {
+                        collectHouseholdData();
+                    });
+                });
+                
+                function collectHouseholdData() {
+                    const members = [];
+                    const rows = document.querySelectorAll('#householdMembers tr');
+                    
+                    rows.forEach(row => {
+                        const name = row.querySelector('.hh-name')?.value || '';
+                        const age = row.querySelector('.hh-age')?.value || '';
+                        const sex = row.querySelector('.hh-sex')?.value || '';
+                        const marital = row.querySelector('.hh-marital')?.value || '';
+                        const relation = row.querySelector('.hh-relation')?.value || '';
+                        const schooling = row.querySelector('.hh-schooling')?.value || '';
+                        const occupation = row.querySelector('.hh-occupation')?.value || '';
+                        
+                        if (name || age || sex) { // At least some data entered
+                            members.push(`${name}|${age}|${sex}|${marital}|${relation}|${schooling}|${occupation}`);
+                        }
+                    });
+                    
+                    document.getElementById('household_members_hidden').value = members.join(';;');
+                }
+                </script>
+
+                <div class="form-row">
+                    <label>5. What according to you, should be the minimum level of education for children?</label>
+                    <table>
+                        <tr>
+                            <th>Gender</th>
+                            <th>Level of Education</th>
+                        </tr>
+                        <tr>
+                            <td>Boys</td>
+                            <td>{{ form.min_education_boys }}</td>
+                        </tr>
+                        <tr>
+                            <td>Girls</td>
+                            <td>{{ form.min_education_girls }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="form-row">
+                    <label>6. What should be the minimum age and educational level to get married?</label>
+                    <table>
+                        <tr>
+                            <th>Requirement</th>
+                            <th>Male</th>
+                            <th>Female</th>
+                        </tr>
+                        <tr>
+                            <td>Minimum Age</td>
+                            <td>{{ form.min_age_male_marriage }}</td>
+                            <td>{{ form.min_age_female_marriage }}</td>
+                        </tr>
+                        <tr>
+                            <td>Minimum Education</td>
+                            <td>{{ form.min_education_male_marriage }}</td>
+                            <td>{{ form.min_education_female_marriage }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="form-row">
+                    <label>7. Are the female members of the family allowed to perform the following activities?</label>
+                    <table>
+                        <tr>
+                            <th>Issues</th>
+                            <th>Yes/No</th>
+                        </tr>
+                        <tr>
+                            <td>1. Casting vote</td>
+                            <td>{{ form.female_casting_vote }}</td>
+                        </tr>
+                        <tr>
+                            <td>2. Shopping</td>
+                            <td>{{ form.female_shopping }}</td>
+                        </tr>
+                        <tr>
+                            <td>3. Visiting relatives outside the village</td>
+                            <td>{{ form.female_visiting_relatives }}</td>
+                        </tr>
+                        <tr>
+                            <td>4. Watching TV</td>
+                            <td>{{ form.female_watching_tv }}</td>
+                        </tr>
+                        <tr>
+                            <td>5. Watching VCR/Movie</td>
+                            <td>{{ form.female_watching_movie }}</td>
+                        </tr>
+                        <tr>
+                            <td>6. Travel to other Cities</td>
+                            <td>{{ form.female_travel_cities }}</td>
+                        </tr>
+                        <tr>
+                            <td>7. Going to Doctors or Hospital</td>
+                            <td>{{ form.female_going_doctor }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PART II: SOCIAL STATUS -->
+            <div class="form-section">
+                <h3>PART II: SOCIAL STATUS (Optional)</h3>
+                
+                <div class="form-row">
+                    <label>8. State five positive changes which have occurred during the post liberation period.</label>
+                    {{ form.positive_changes }}
+                    {% if form.positive_changes.errors %}<div class="errorlist">{{ form.positive_changes.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>9. State five negative changes which have occurred during the post liberation period.</label>
+                    {{ form.negative_changes }}
+                    {% if form.negative_changes.errors %}<div class="errorlist">{{ form.negative_changes.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- PART III: ECONOMIC STATUS -->
+            <div class="form-section">
+                <h3>PART III: ECONOMIC STATUS (Optional)</h3>
+                
+                <div class="form-row">
+                    <label>10. Family income sources (select all that apply):</label>
+                    <div style="margin: 10px 0;">
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_agriculture" value="Agriculture"> Agriculture</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_agri_labour" value="Agri. Labour"> Agri. Labour</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_poultry" value="Poultry/Duck"> Poultry/Duck</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_cattle" value="Cattle/Goat"> Cattle/Goat</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_business" value="Business"> Business</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_service" value="Service"> Service</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_garments" value="Garments"> Garments</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_remittance" value="Foreign Remittance"> Foreign Remittance</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="income_other" value="Others"> Others</label>
+                    </div>
+                    <input type="hidden" name="income_sources" id="id_income_sources" value="">
+                    {% if form.income_sources.errors %}<div class="errorlist">{{ form.income_sources.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>11. What type of house do you have at present?</label>
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Roof</th>
+                            <th>Wall</th>
+                            <th>Floor</th>
+                        </tr>
+                        <tr>
+                            <td style="font-size: 10px;">Options: Tin, Bamboo Thatch, Wood, Concrete, Earth, Others</td>
+                            <td>{{ form.house_roof_type }}</td>
+                            <td>{{ form.house_wall_type }}</td>
+                            <td>{{ form.house_floor_type }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="form-row">
+                    <label>12. Total Area of the dwelling hut (no of units X area):</label>
+                    {{ form.total_dwelling_area }}
+                    {% if form.total_dwelling_area.errors %}<div class="errorlist">{{ form.total_dwelling_area.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>13. Total Amount of land occupied by the family:</label>
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Owned</th>
+                            <th>Rented in</th>
+                            <th>Rented out</th>
+                        </tr>
+                        <tr>
+                            <td>Agriculture</td>
+                            <td>{{ form.land_owned_agriculture }}</td>
+                            <td>{{ form.land_rented_in_agriculture }}</td>
+                            <td>{{ form.land_rented_out_agriculture }}</td>
+                        </tr>
+                        <tr>
+                            <td>Homestead</td>
+                            <td colspan="3">{{ form.land_owned_homestead }}</td>
+                        </tr>
+                        <tr>
+                            <td>Pond</td>
+                            <td colspan="3">{{ form.land_owned_pond }}</td>
+                        </tr>
+                        <tr>
+                            <td>Orchard</td>
+                            <td colspan="3">{{ form.land_owned_orchard }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="form-row">
+                    <label>14. (Those who have agricultural land) How many times do you cultivate your land in a year?</label>
+                    <select name="cultivation_frequency" id="id_cultivation_frequency" style="width: 100%; padding: 8px;">
+                        <option value="">-- Select --</option>
+                        <option value="Once">Once</option>
+                        <option value="Twice">Twice</option>
+                        <option value="Thrice">Thrice</option>
+                        <option value="More than thrice">More than thrice</option>
+                        <option value="Not applicable">Not applicable</option>
+                    </select>
+                    {% if form.cultivation_frequency.errors %}<div class="errorlist">{{ form.cultivation_frequency.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>15. Are your farm products sufficient to support your family for a year?</label>
+                    {{ form.farm_product_sufficiency }}
+                    {% if form.farm_product_sufficiency.errors %}<div class="errorlist">{{ form.farm_product_sufficiency.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>16. Alternative income sources (select all that apply):</label>
+                    <div style="margin: 10px 0;">
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_family_wage" value="Family Wage"> Family Wage</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_fruit_selling" value="Fruit Selling"> Fruit Selling</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_milk_poultry" value="Selling milk/poultry"> Selling milk/poultry</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_property" value="Selling Property"> Selling Property</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_borrowing" value="Borrowing"> Borrowing</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_rickshaw" value="Rickshaw/Van"> Rickshaw/Van</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_fishing" value="Fishing"> Fishing</label>
+                        <label style="display: inline-block; width: 200px; margin: 5px 0;"><input type="checkbox" name="alt_others" value="Others"> Others</label>
+                    </div>
+                    <input type="hidden" name="alternative_income_sources" id="id_alternative_income_sources" value="">
+                    {% if form.alternative_income_sources.errors %}<div class="errorlist">{{ form.alternative_income_sources.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>17. If borrowing applies - provide sources, amount taken in last 1 year, and interest rate:</label>
+                    {{ form.borrowing_details }}
+                    {% if form.borrowing_details.errors %}<div class="errorlist">{{ form.borrowing_details.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Health and Sanitation -->
+            <div class="form-section">
+                <h3>HEALTH AND SANITATION (Optional)</h3>
+                
+                <div class="form-row">
+                    <label>Where do you dispose waste? (Check all that apply)</label>
+                    <table>
+                        <tr>
+                            <td><input type="checkbox" name="waste_disposal" value="Kitchen"> Kitchen</td>
+                            <td><input type="checkbox" name="waste_disposal" value="Hole beside house"> Hole beside house</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="waste_disposal" value="Living room"> Living room</td>
+                            <td><input type="checkbox" name="waste_disposal" value="Nearby ditch"> Nearby ditch</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="waste_disposal" value="Outside"> Outside</td>
+                            <td><input type="checkbox" name="waste_disposal" value="Specific place"> Specific place</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="waste_disposal" value="No specific place"> No specific place</td>
+                            <td><input type="checkbox" name="waste_disposal" value="Others"> Others</td>
+                        </tr>
+                    </table>
+                    <input type="hidden" name="waste_disposal_location" id="waste_disposal_hidden">
+                    {% if form.waste_disposal_location.errors %}<div class="errorlist">{{ form.waste_disposal_location.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>What type of fuel you use for cooking? (Check all that apply)</label>
+                    <table>
+                        <tr>
+                            <td><input type="checkbox" name="cooking_fuel" value="Kerosene"> Kerosene</td>
+                            <td><input type="checkbox" name="cooking_fuel" value="Fire Wood"> Fire Wood</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="cooking_fuel" value="Leaves and Twigs"> Leaves and Twigs</td>
+                            <td><input type="checkbox" name="cooking_fuel" value="Gas"> Gas</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="cooking_fuel" value="Cow Dung"> Cow Dung</td>
+                            <td><input type="checkbox" name="cooking_fuel" value="Straw"> Straw</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <input type="checkbox" name="cooking_fuel" value="Others" id="cooking_fuel_others" onchange="toggleCookingFuelOthers()"> Others (specify)
+                            </td>
+                        </tr>
+                        <tr id="cooking_fuel_others_row" style="display: none;">
+                            <td colspan="2">
+                                <input type="text" id="cooking_fuel_others_text" placeholder="Please specify other cooking fuel..." style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc;">
+                            </td>
+                        </tr>
+                    </table>
+                    <input type="hidden" name="cooking_fuel_type" id="cooking_fuel_hidden">
+                    {% if form.cooking_fuel_type.errors %}<div class="errorlist">{{ form.cooking_fuel_type.errors.0 }}</div>{% endif %}
+                </div>
+                
+                <script>
+                function toggleCookingFuelOthers() {
+                    const othersCheckbox = document.getElementById('cooking_fuel_others');
+                    const othersRow = document.getElementById('cooking_fuel_others_row');
+                    const othersText = document.getElementById('cooking_fuel_others_text');
+                    
+                    if (othersCheckbox.checked) {
+                        othersRow.style.display = 'table-row';
+                        othersText.focus();
+                    } else {
+                        othersRow.style.display = 'none';
+                        othersText.value = '';
+                    }
+                }
+                </script>
+
+                <div class="form-row">
+                    <label>Where do you go for treatment of family members? (Check all that apply)</label>
+                    <table>
+                        <tr>
+                            <td><input type="checkbox" name="health_care" value="Public Health Care Facilities"> Public Health Care Facilities</td>
+                            <td><input type="checkbox" name="health_care" value="Local Public Health Worker"> Local Public Health Worker</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_care" value="Local NGO Health Worker"> Local NGO Health Worker</td>
+                            <td><input type="checkbox" name="health_care" value="Local Pharmacy"> Local Pharmacy</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_care" value="Local Priest (Hujur)"> Local Priest (Hujur)</td>
+                            <td><input type="checkbox" name="health_care" value="Homeopath"> Homeopath</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_care" value="Herbal Treatment"> Herbal Treatment</td>
+                            <td><input type="checkbox" name="health_care" value="Others"> Others</td>
+                        </tr>
+                    </table>
+                    <input type="hidden" name="health_care_destination" id="health_care_hidden">
+                    {% if form.health_care_destination.errors %}<div class="errorlist">{{ form.health_care_destination.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-row">
+                    <label>Problems related to Government Health Care Service (Check all that apply):</label>
+                    <table>
+                        <tr>
+                            <td><input type="checkbox" name="health_problems" value="Not close to the home"> Not close to the home</td>
+                            <td><input type="checkbox" name="health_problems" value="Transport facilities are not available"> Transport facilities not available</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_problems" value="Timing of the clinic is not suitable"> Timing not suitable</td>
+                            <td><input type="checkbox" name="health_problems" value="Staff/services are not good"> Staff/services not good</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_problems" value="Facility is not clean"> Facility not clean</td>
+                            <td><input type="checkbox" name="health_problems" value="Waiting hours are too long"> Waiting hours too long</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_problems" value="Medicines are not available"> Medicines not available</td>
+                            <td><input type="checkbox" name="health_problems" value="Medicine cost is high"> Medicine cost high</td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" name="health_problems" value="Offers no privacy"> Offers no privacy</td>
+                            <td><input type="checkbox" name="health_problems" value="Doctors not available"> Doctors not available</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><input type="checkbox" name="health_problems" value="Others"> Others</td>
+                        </tr>
+                    </table>
+                    <input type="hidden" name="health_service_problems" id="health_problems_hidden">
+                    {% if form.health_service_problems.errors %}<div class="errorlist">{{ form.health_service_problems.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <script>
+            // Collect checkbox values and store in hidden field before form submission
+            document.querySelector('form').addEventListener('submit', function() {
+                // Income sources (Q10)
+                var incomeChecked = [];
+                if(document.querySelector('input[name="income_agriculture"]:checked')) incomeChecked.push('Agriculture');
+                if(document.querySelector('input[name="income_agri_labour"]:checked')) incomeChecked.push('Agri. Labour');
+                if(document.querySelector('input[name="income_poultry"]:checked')) incomeChecked.push('Poultry/Duck');
+                if(document.querySelector('input[name="income_cattle"]:checked')) incomeChecked.push('Cattle/Goat');
+                if(document.querySelector('input[name="income_business"]:checked')) incomeChecked.push('Business');
+                if(document.querySelector('input[name="income_service"]:checked')) incomeChecked.push('Service');
+                if(document.querySelector('input[name="income_garments"]:checked')) incomeChecked.push('Garments');
+                if(document.querySelector('input[name="income_remittance"]:checked')) incomeChecked.push('Foreign Remittance');
+                if(document.querySelector('input[name="income_other"]:checked')) incomeChecked.push('Others');
+                document.getElementById('id_income_sources').value = incomeChecked.join(', ');
+                
+                // Alternative income sources (Q16)
+                var altIncomeChecked = [];
+                if(document.querySelector('input[name="alt_family_wage"]:checked')) altIncomeChecked.push('Family Wage');
+                if(document.querySelector('input[name="alt_fruit_selling"]:checked')) altIncomeChecked.push('Fruit Selling');
+                if(document.querySelector('input[name="alt_milk_poultry"]:checked')) altIncomeChecked.push('Selling milk/poultry');
+                if(document.querySelector('input[name="alt_property"]:checked')) altIncomeChecked.push('Selling Property');
+                if(document.querySelector('input[name="alt_borrowing"]:checked')) altIncomeChecked.push('Borrowing');
+                if(document.querySelector('input[name="alt_rickshaw"]:checked')) altIncomeChecked.push('Rickshaw/Van');
+                if(document.querySelector('input[name="alt_fishing"]:checked')) altIncomeChecked.push('Fishing');
+                if(document.querySelector('input[name="alt_others"]:checked')) altIncomeChecked.push('Others');
+                document.getElementById('id_alternative_income_sources').value = altIncomeChecked.join(', ');
+                
+                // Waste disposal
+                var wasteChecked = Array.from(document.querySelectorAll('input[name="waste_disposal"]:checked')).map(cb => cb.value);
+                document.getElementById('waste_disposal_hidden').value = wasteChecked.join(', ');
+                
+                // Cooking fuel
+                var fuelChecked = Array.from(document.querySelectorAll('input[name="cooking_fuel"]:checked')).map(cb => cb.value);
+                // If "Others" is checked, replace it with the actual text
+                var othersText = document.getElementById('cooking_fuel_others_text').value;
+                if (document.getElementById('cooking_fuel_others').checked && othersText) {
+                    fuelChecked = fuelChecked.filter(f => f !== 'Others');
+                    fuelChecked.push('Others: ' + othersText);
+                }
+                document.getElementById('cooking_fuel_hidden').value = fuelChecked.join(', ');
+                
+                // Health care
+                var healthCareChecked = Array.from(document.querySelectorAll('input[name="health_care"]:checked')).map(cb => cb.value);
+                document.getElementById('health_care_hidden').value = healthCareChecked.join(', ');
+                
+                // Health problems
+                var healthProblemsChecked = Array.from(document.querySelectorAll('input[name="health_problems"]:checked')).map(cb => cb.value);
+                document.getElementById('health_problems_hidden').value = healthProblemsChecked.join(', ');
+            });
+            </script>
+
+            <!-- Submit Button -->
+            <div style="text-align: center; margin: 20px 0;">
+                <button type="submit" class="button">Submit & Download PDF</button>
+                <a href="{% url 'home' %}" class="button button-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Show loading message when submitting
+document.querySelector('form').addEventListener('submit', function(e) {
+    var submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting & Generating PDF...';
+});
+{% endblock %}

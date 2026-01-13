@@ -1,0 +1,36 @@
+{% extends 'questionnaire/base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="welcome-box">
+        <h2>Welcome to LFE Survey Questionnaire System</h2>
+        <p>Live in Field Experience - Independent University, Bangladesh</p>
+    </div>
+
+    <div class="content">
+        <h2>About This Survey</h2>
+        <p>This is a comprehensive survey questionnaire for students participating in the Live in Field Experience (LFE) program. 
+        The questionnaire covers demographic status, social status, economic status, and health-related information of rural households.</p>
+        
+        <h3>Instructions:</h3>
+        <ul style="margin-left: 20px;">
+            <li>Fill out all required fields in the questionnaire form</li>
+            <li>Provide accurate information based on household survey</li>
+            <li>Submit the completed form online</li>
+            <li>Download PDF copy for your records</li>
+        </ul>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'questionnaire_form' %}" class="button">Start Filling Questionnaire</a>
+            <a href="{% url 'view_submissions' %}" class="button button-secondary">View All Submissions</a>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>About This Program:</h3>
+        <p><strong>Purpose:</strong> Field research and data collection for academic purposes</p>
+        <p><strong>Institution:</strong> Independent University, Bangladesh</p>
+        <p><strong>Survey Venue:</strong> Various locations across Bangladesh (to be specified by student)</p>
+    </div>
+</div>
+{% endblock %}

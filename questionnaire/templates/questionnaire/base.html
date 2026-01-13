@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>{% block title %}LFE Questionnaire 2024{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Live in Field Experience (LFE) Survey Questionnaire</h1>
+            <p>Independent University, Bangladesh - 2024 (SUMMER)</p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <div class="container">
+            <ul>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'questionnaire_form' %}">Fill Questionnaire</a></li>
+                <li><a href="{% url 'view_submissions' %}">View Submissions</a></li>
+            </ul>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="container">
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+
+    <div class="footer">
+        <div class="container">
+            <p>&copy; 2024 Independent University, Bangladesh. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
