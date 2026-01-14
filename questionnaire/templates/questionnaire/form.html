@@ -1,11 +1,11 @@
 {% extends 'questionnaire/base.html' %}
 
-{% block title %}Survey Questionnaire - LFE 2024{% endblock %}
+{% block title %}Survey Questionnaire - LFE {{ current_year }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="content">
-        <h2>Survey Questionnaire - Live in Field Experience 2024 (SUMMER)</h2>
+        <h2>Survey Questionnaire - Live in Field Experience {{ year_semester }}</h2>
         <p><strong>Independent University, Bangladesh</strong></p>
         <p style="background-color: #ffffcc; padding: 10px; border: 1px solid #ffcc00; margin: 10px 0;">
             <strong>Note:</strong> Only <strong>Name of Student</strong> is required. All other fields are optional - fill out only what you have information for.
@@ -586,7 +586,7 @@
             </script>
 
             <!-- Submit Button -->
-            <div style="text-align: center; margin: 20px 0;">
+            <div class="button-group">
                 <button type="submit" class="button">Submit & Download PDF</button>
                 <a href="{% url 'home' %}" class="button button-secondary">Cancel</a>
             </div>

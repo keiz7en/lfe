@@ -192,11 +192,22 @@ button {
     font-weight: bold;
     cursor: pointer;
     margin: 5px;
+    text-decoration: none;
+    display: inline-block;
 }
 
 .button:hover,
 button:hover {
     background-color: #004488;
+}
+
+/* Button Group Container */
+.button-group {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 20px 0;
 }
 
 .button-secondary {
@@ -345,6 +356,29 @@ button:hover {
         font-size: 14px;
         width: 100%;
         margin: 5px 0;
+        display: block;
+        text-align: center;
+        box-sizing: border-box;
+    }
+    
+    /* Button groups stack vertically on mobile */
+    .button-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .button-group .button,
+    .button-group button {
+        width: 100%;
+        margin: 0;
+    }
+    
+    /* Fix inline button containers on mobile */
+    div[style*="text-align: center"] a.button,
+    div[style*="text-align: center"] button {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
     }
     
     label {
